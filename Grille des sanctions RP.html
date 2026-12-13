@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Grille des sanctions RP</title>
+<meta name="claude:search" content="Liste en français des sanctions d'un serveur de jeu de rôle (RP). Une barre de recherche et dix règles (Free Punch, NLR, Free Kill, etc.) qu'on déplie pour voir les sanctions de la 1re à la 10e fois : warn, kick, ban.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+/* Plan : une seule colonne, recherche puis liste de règles dépliables. */
+:root{
+  --bg:#edf0f6; --surface:#ffffff; --ink:#141a2b; --muted:#56607a; --line:#d5dbe8; --hi:#e3e9ff; --accent:#2b4acb;
+  --warn:#f2c14e; --on-warn:#2b2000; --kick:#ee8a3a; --on-kick:#2b1300; --court:#cc3b30; --on-court:#ffffff;
+  --long:#8e1537; --on-long:#ffffff; --perm:#1a0f22; --on-perm:#ffffff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e121e; --surface:#171d2e; --ink:#e9ecf6; --muted:#9ba5c0; --line:#2b3349; --hi:#263056; --accent:#93a9ff;
+  --warn:#e8b84a; --on-warn:#241a00; --kick:#e57f33; --on-kick:#241000; --court:#d4473b; --long:#a92148; --perm:#f1edfb; --on-perm:#1a0f22;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e121e; --surface:#171d2e; --ink:#e9ecf6; --muted:#9ba5c0; --line:#2b3349; --hi:#263056; --accent:#93a9ff;
+  --warn:#e8b84a; --on-warn:#241a00; --kick:#e57f33; --on-kick:#241000; --court:#d4473b; --long:#a92148; --perm:#f1edfb; --on-perm:#1a0f22;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:2.6rem;line-height:1;text-transform:uppercase;margin:0 0 16px}
+input{width:100%;font:inherit;font-size:1.1rem;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:8px;padding:12px 14px}
+input::placeholder{color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#list{display:grid;gap:8px;margin-top:14px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
+summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.5rem;color:var(--muted);line-height:1}
+details[open] summary::after{content:"−"}
+summary b{display:block;font-weight:600;font-size:1.08rem}
+summary small{color:var(--muted);font-size:.88rem}
+summary div{min-width:0}
+ol{list-style:none;margin:0;padding:4px 8px 10px;border-top:1px solid var(--line)}
+li{display:flex;gap:12px;padding:6px;border-radius:6px}
+li.hi{background:var(--hi)}
+.n{flex:none;width:28px;height:26px;border-radius:5px;display:grid;place-items:center;font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
+.t-warn{background:var(--warn);color:var(--on-warn)}
+.t-kick{background:var(--kick);color:var(--on-kick)}
+.t-court{background:var(--court);color:var(--on-court)}
+.t-long{background:var(--long);color:var(--on-long)}
+.t-perm{background:var(--perm);color:var(--on-perm)}
+li div{min-width:0;font-weight:500}
+li small{display:block;color:var(--muted);font-weight:400}
+.empty{color:var(--muted);margin:8px 0}
+</style>
+
+<main>
+  <h1>Sanctions</h1>
+  <input id="q" type="search" autocomplete="off" aria-label="Rechercher une règle ou une sanction" placeholder="Rechercher (ex. : free kill)">
+  <div id="list"></div>
+</main>
+
+<script>
+document.documentElement.lang = "fr";
+const LONG = "Rappel de la règle, explication du problème et mise en garde.";
+const SHORT = "Rappel de la règle et mise en garde.";
+/* Codes : W warn, WK warn + kick, WM warn / mute, K kick, m minutes, h heures, j jours, P permanent. « | » ajoute une mesure.
+   Ordre : nom, gravité, texte du warn, mots-clés de recherche, sanctions de la 1re à la 10e fois. */
+const RULES = [
+  ["Free Punch","Infraction légère",LONG,"coup poing frapper bagarre","W,W,K,14m,30m,1h,3h,12h,24h,7j"],
+  ["NLR (New Life Rule)","Infraction légère à moyenne",LONG,"mort vengeance respawn","W,K,14m,1h,3h,6h,12h,24h,3j,7j"],
+  ["MetaGaming (MG)","Infraction moyenne",LONG,"meta gaming hrp","W,K,14m,1h,3h,6h,12h,24h,3j,7j"],
+  ["PowerGaming (PG)","Infraction moyenne",LONG,"power gaming","W,K,14m,1h,3h,6h,12h,24h,3j,7j"],
+  ["Free Vire (Bureaux / Zone / Bâtiment)","Abus mineur",LONG,"virer expulser","W,K,14m,2h,6h,12h,24h,3j,7j,14j"],
+  ["Fail RP","Perturbation de scène",LONG,"failrp troll","W,K,30m,2h,6h,12h,24h,3j,7j,P"],
+  ["Free Vire (Rôle)","Abus de pouvoir",SHORT,"virer metier poste","W|Remise du rôle,K|Retrait des permissions,1h,6h,12h,24h,3j,7j,14j|Interdiction de rôle à responsabilité,P"],
+  ["Free Kill","Infraction grave",SHORT,"freekill tuer meurtre mort","WK,14m,2h,6h,12h,24h,3j,7j,14j,P"],
+  ["Insultes / Provocation / Toxicité","Infraction grave",SHORT,"insulte injure toxique","WM,K,1h,6h,12h,24h,3j,7j,14j,P"],
+  ["Free Kick (Directeur)","Abus de pouvoir majeur",SHORT,"freekick direction","W,K|Retrait du poste de directeur,2h,6h,12h,24h,3j,7j,14j|Interdiction définitive de direction,P"]
+];
+
+function parse(token, warnText){
+  const [c, extra] = token.split("|");
+  const fixed = {W:["Warn","warn"],WM:["Warn / Mute","warn"],WK:["Warn + Kick","kick"],K:["Kick","kick"],P:["Ban permanent","perm"]};
+  let text, type;
+  if (fixed[c]) [text, type] = fixed[c];
+  else {
+    const n = parseInt(c, 10), u = c.slice(-1);
+    text = `Ban ${n} ${u === "m" ? "minute" : u === "h" ? "heure" : "jour"}${n > 1 ? "s" : ""}`;
+    type = u === "j" ? "long" : "court";
+  }
+  return {type, text: extra ? `${text} + ${extra}` : text, note: c.startsWith("W") ? warnText : ""};
+}
+const words = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+const hit = (hay, toks) => toks.every(t => hay.some(w => /^\d+$/.test(t) ? w === t : w.startsWith(t)));
+const ord = n => n === 1 ? "1re" : `${n}e`;
+const data = RULES.map(([name, sev, warn, keys, steps]) => ({
+  name, sev, hay: words(`${name} ${sev} ${keys}`), steps: steps.split(",").map(s => parse(s, warn))
+}));
+
+/* Retourne les règles trouvées, avec les lignes à surligner. */
+function search(query){
+  let toks = words(query);
+  if (!toks.length) return data.map(rule => ({rule, lines: []}));
+  const last = toks[toks.length - 1].match(/^(10|[1-9])(re|er|e|eme)?$/);
+  if (last && toks.length > 1 && toks[0] !== "ban") {
+    const found = data.filter(r => hit(r.hay, toks.slice(0, -1)));
+    if (found.length) return found.map(rule => ({rule, lines: [+last[1] - 1], level: true}));
+  }
+  const byName = data.filter(r => hit(r.hay, toks)).map(rule => ({rule, lines: []}));
+  const bySanction = data.filter(r => !byName.some(x => x.rule === r))
+    .map(rule => ({rule, lines: rule.steps.flatMap((s, i) => hit(words(s.text), toks) ? [i] : [])}))
+    .filter(x => x.lines.length);
+  return byName.concat(bySanction);
+}
+
+function el(tag, text, cls){
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+
+const input = document.getElementById("q"), list = document.getElementById("list");
+function render(){
+  const results = search(input.value);
+  list.replaceChildren();
+  if (!results.length) list.append(el("p", "Aucun résultat.", "empty"));
+  results.forEach(({rule, lines, level}) => {
+    const box = el("details"), head = el("summary"), title = el("div"), ol = el("ol");
+    box.open = !!input.value.trim() && (level || results.length === 1);
+    const found = lines.length ? ` · ${rule.steps[lines[0]].text} à la ${ord(lines[0] + 1)} fois` : "";
+    title.append(el("b", rule.name), el("small", rule.sev + found));
+    head.append(title);
+    rule.steps.forEach((s, i) => {
+      const li = el("li", undefined, lines.includes(i) ? "hi" : ""), body = el("div", s.text);
+      if (s.note) body.append(el("small", s.note));
+      li.append(el("span", i + 1, `n t-${s.type}`), body);
+      ol.append(li);
+    });
+    box.append(head, ol);
+    list.append(box);
+  });
+}
+input.addEventListener("input", render);
+render();
+</script>
+
+</body></html>
